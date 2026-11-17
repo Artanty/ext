@@ -1,0 +1,7 @@
+{
+  "name": "ext-build",
+  "private": true,
+  "devDependencies": {
+    "githooklib": "^2.4.1"
+  }
+}

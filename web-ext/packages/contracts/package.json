@@ -1,0 +1,23 @@
+{
+  "name": "@web-ext/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./allowlist": {
+      "types": "./src/allowlist.ts",
+      "default": "./src/allowlist.ts"
+    },
+    "./validate": {
+      "types": "./src/validate.ts",
+      "default": "./src/validate.ts"
+    }
+  },
+  "dependencies": {}
+}

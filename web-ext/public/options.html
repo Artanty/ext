@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>web-ext — options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div id="app" class="options">
+    <h1>Card inspector</h1>
+    <p class="options-hint">
+      Edit a remote envelope below — it is validated against the envelope schema and rendered live.
+      In the preview, HTTP actions run through the service-worker allowlist just like the real popups
+      (remote <code>inspector</code> has an empty allowlist, so every request is blocked — by design).
+    </p>
+    <div class="options-grid">
+      <section class="options-editor">
+        <label for="schema-input">envelope.json</label>
+        <textarea id="schema-input" spellcheck="false"></textarea>
+        <ul id="errors" class="options-errors"></ul>
+      </section>
+      <section class="options-preview">
+        <span>preview</span>
+        <div class="card-host" data-card-host></div>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

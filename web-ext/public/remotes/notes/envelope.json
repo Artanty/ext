@@ -1,0 +1,232 @@
+{
+  "envelopeVersion": 1,
+  "remoteId": "notes",
+  "name": "Notes",
+  "netAllowlist": [
+    {
+      "urlPrefix": "http://127.0.0.1:8787/",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    }
+  ],
+  "card": {
+    "log_id": "notes",
+    "variables": [
+      {
+        "name": "counter",
+        "type": "integer",
+        "value": 0
+      },
+      {
+        "name": "draft",
+        "type": "string",
+        "value": ""
+      },
+      {
+        "name": "lastStatus",
+        "type": "string",
+        "value": "idle"
+      }
+    ],
+    "variable_triggers": [
+      {
+        "mode": "on_condition",
+        "condition": "@{counter >= 5}",
+        "actions": [
+          {
+            "typed": {
+              "type": "set_variable",
+              "variable_name": "lastStatus",
+              "value": {
+                "type": "string",
+                "value": "counter is high"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "states": [
+      {
+        "state_id": 0,
+        "div": {
+          "type": "container",
+          "id": "notes-root",
+          "width": {
+            "type": "match_parent"
+          },
+          "height": {
+            "type": "wrap_content"
+          },
+          "background": [
+            {
+              "type": "solid",
+              "color": "#FFFFFF"
+            }
+          ],
+          "paddings": {
+            "left": 16,
+            "right": 16,
+            "top": 16,
+            "bottom": 16
+          },
+          "items": [
+            {
+              "type": "text",
+              "text": "Notes",
+              "font_size": 20,
+              "font_weight": "bold",
+              "width": {
+                "type": "match_parent"
+              }
+            },
+            {
+              "type": "text",
+              "text": "@{'Taps: ' + toString(counter)}",
+              "font_size": 14,
+              "width": {
+                "type": "match_parent"
+              }
+            },
+            {
+              "type": "text",
+              "text": "@{'Status: ' + lastStatus}",
+              "font_size": 13,
+              "text_color": "#6B7280",
+              "width": {
+                "type": "match_parent"
+              }
+            },
+            {
+              "type": "input",
+              "text_variable": "draft",
+              "keyboard_type": "single_line_text",
+              "hint_text": "New note…",
+              "accessibility": {
+                "description": "New note text input"
+              },
+              "width": {
+                "type": "match_parent"
+              },
+              "margins": {
+                "top": 8
+              }
+            },
+            {
+              "type": "text",
+              "text": "Tap: counter +1",
+              "font_size": 15,
+              "text_color": "#FFFFFF",
+              "background": [
+                {
+                  "type": "solid",
+                  "color": "#2563EB"
+                }
+              ],
+              "border": {
+                "corner_radius": 8
+              },
+              "margins": {
+                "top": 8
+              },
+              "paddings": {
+                "left": 12,
+                "right": 12,
+                "top": 8,
+                "bottom": 8
+              },
+              "alignment_horizontal": "center",
+              "width": {
+                "type": "match_parent"
+              },
+              "accessibility": {
+                "description": "Increment counter button"
+              },
+              "actions": [
+                {
+                  "typed": {
+                    "type": "set_variable",
+                    "variable_name": "counter",
+                    "value": {
+                      "type": "integer",
+                      "value": "@{counter + 1}"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Send note (HTTP POST)",
+              "font_size": 15,
+              "text_color": "#FFFFFF",
+              "background": [
+                {
+                  "type": "solid",
+                  "color": "#059669"
+                }
+              ],
+              "border": {
+                "corner_radius": 8
+              },
+              "margins": {
+                "top": 8
+              },
+              "paddings": {
+                "left": 12,
+                "right": 12,
+                "top": 8,
+                "bottom": 8
+              },
+              "alignment_horizontal": "center",
+              "width": {
+                "type": "match_parent"
+              },
+              "accessibility": {
+                "description": "Send note over HTTP button"
+              },
+              "actions": [
+                {
+                  "typed": {
+                    "type": "submit",
+                    "container_id": "notes-root",
+                    "request": {
+                      "url": "http://127.0.0.1:8787/notes",
+                      "method": "post"
+                    },
+                    "on_success_actions": [
+                      {
+                        "typed": {
+                          "type": "set_variable",
+                          "variable_name": "lastStatus",
+                          "value": {
+                            "type": "string",
+                            "value": "sent ✓"
+                          }
+                        }
+                      }
+                    ],
+                    "on_fail_actions": [
+                      {
+                        "typed": {
+                          "type": "set_variable",
+                          "variable_name": "lastStatus",
+                          "value": {
+                            "type": "string",
+                            "value": "send failed"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

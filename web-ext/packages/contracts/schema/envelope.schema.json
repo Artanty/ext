@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Remote envelope",
+  "description": "Build-time composition unit: a DivKit card plus the metadata the extension host needs to render and sandbox it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["envelopeVersion", "remoteId", "name", "netAllowlist", "card"],
+  "properties": {
+    "envelopeVersion": { "const": 1 },
+    "remoteId": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,31}$" },
+    "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "netAllowlist": {
+      "type": "array",
+      "maxItems": 32,
+      "items": { "$ref": "#/definitions/netRule" }
+    },
+    "templates": { "type": "object" },
+    "card": { "$ref": "#/definitions/divCard" }
+  },
+  "definitions": {
+    "netRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["urlPrefix"],
+      "properties": {
+        "urlPrefix": {
+          "type": "string",
+          "pattern": "^https?://",
+          "description": "Request URLs must start with this prefix. Include a trailing slash to avoid sibling-path bypass (e.g. http://host/api/ not http://host/api)."
+        },
+        "methods": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"] },
+          "description": "Defaults to [\"GET\"] when omitted."
+        }
+      }
+    },
+    "divCard": {
+      "type": "object",
+      "required": ["log_id", "states"],
+      "properties": {
+        "log_id": { "type": "string", "minLength": 1 },
+        "states": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["state_id", "div"]
+          }
+        },
+        "variables": { "type": "array" },
+        "variable_triggers": { "type": "array" },
+        "timers": { "type": "array" },
+        "functions": { "type": "array" }
+      }
+    }
+  }
+}

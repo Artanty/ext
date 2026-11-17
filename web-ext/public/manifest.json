@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "web-ext host",
+  "version": "0.1.0",
+  "description": "Schema-driven extension host: renders DivKit cards composed from remotes at build time.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmQGe/RNp6cxyyON5UWVMUtfEzMkd19CzPAZ19Nk+nJTrk1Ldse227u+LGPpUp35u/lu55cg2iA2E2vtgQBJY8iJmpkLvD2tEa8JlvUx3omji9lIpgLPngc/BekXScfK22iN+G/RI8WRWVxdGwr+0nkpdZ8sFEP0rUk5vbm+YDrGxe1ciNpq81roO/j6WI47OmNoyeDcVLjzkgpvER6jtHJKaxlEVGO8ZobsPL7SVPRMkvG2ixpqpk4KLeB0swB4slKq4xxv5Yq46X8iQPwzgrRccgLX+7b1Lv47fidnk7gNhSCb6TJmm5ViizNFh+N3oAHzcghSxwqujcsCtNK+bpQIDAQAB",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "web-ext (opens side panel)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "sidePanel"],
+  "host_permissions": [
+    "http://127.0.0.1:8787/*",
+    "__FEAT_ORIGIN__/*"
+  ]
+}

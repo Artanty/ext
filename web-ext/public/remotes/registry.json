@@ -1,0 +1,10 @@
+{
+  "registryVersion": 1,
+  "remotes": [
+    {
+      "id": "notes",
+      "name": "Notes",
+      "envelope": "remotes/notes/envelope.json"
+    }
+  ]
+}

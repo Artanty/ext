@@ -1,0 +1,72 @@
+body {
+    margin: 0;
+}
+
+.options {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+    font: 14px/1.5 system-ui, -apple-system, sans-serif;
+    color: #1f2937;
+}
+
+.options-hint {
+    color: #6b7280;
+    max-width: 70ch;
+}
+
+.options-grid {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.options-editor,
+.options-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 480px;
+}
+
+.options-editor label,
+.options-preview > span {
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #6b7280;
+}
+
+#schema-input {
+    flex: 1;
+    min-height: 360px;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px;
+    resize: vertical;
+    white-space: pre;
+}
+
+.options-preview .card-host {
+    flex: 1;
+    border: 1px dashed #e5e7eb;
+    border-radius: 8px;
+    padding: 8px;
+    overflow: auto;
+}
+
+.options-errors {
+    margin: 0;
+    padding-left: 18px;
+    color: #b91c1c;
+    font-size: 12px;
+    max-height: 120px;
+    overflow: auto;
+}
+
+.options-errors:empty {
+    display: none;
+}
