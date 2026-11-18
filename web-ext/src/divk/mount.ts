@@ -1,9 +1,18 @@
 import { render } from '@divkitframework/divkit/client';
-import type { DivJson, DivkitInstance } from '@divkitframework/divkit/client';
+import type {
+    DivJson,
+    DivkitInstance,
+    GlobalVariablesController,
+    Theme,
+} from '@divkitframework/divkit/client';
 import '@divkitframework/divkit/dist/client.css';
 
 export interface MountCardOptions {
     id: string;
+    /** Shared global variable store — cards resolve/`set_variable` these first. */
+    globals?: GlobalVariablesController;
+    /** Initial DivKit theme for this card (host keeps instances in sync). */
+    theme?: Theme;
     onError?: (error: unknown) => void;
 }
 
@@ -18,7 +27,8 @@ export function mountCard(
         id: opts.id,
         json: { card } as DivJson,
         platform: 'auto',
-        theme: 'system',
+        theme: opts.theme ?? 'system',
+        globalVariablesController: opts.globals,
         onError: opts.onError ? (details) => opts.onError?.(details.error) : undefined,
     });
 }

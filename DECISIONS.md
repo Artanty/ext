@@ -1,6 +1,41 @@
 # ext — decisions and progress log
 
-Current thread: post-MVP polish (blue icon, .env build config, production feat badge).
+Current thread: theme-changer feature (SDUI toggle) + sticky footer layout.
+
+## 2026-11-18 — RESULT: theme-changer feature + sticky footer
+
+- feat: `back/features/theme-changer/v1/sdui/envelope.json` (sdui-only, no js-web).
+  Card deliberately declares NO `theme` variable — it references the host's shared
+  global (DivKit `set_variable` resolves the global controller FIRST, so card-local
+  declarations would be shadowed anyway). One tappable text flips
+  `theme` via expression ternary; `text_color` expression also works.
+- Host theme plumbing (src/shell.ts): one `createGlobalVariablesController()` shared
+  by every `mountCard` (new `globals`/`theme` opts in divk/mount.ts) + a `theme`
+  string global. Subscribe → flip `.shell[data-theme]` CSS vars (dark palette),
+  `instance.setTheme()` on all live instances, persist to `chrome.storage.local`.
+  Restored on load; unknown values ignored.
+- BUILTIN_REMOTES += `theme-changer` (footer, FEAT_ORIGIN). Footer reworked: sticky
+  `.shell-footer` flex bar — theme slot left (`[data-builtin="theme-changer"]`),
+  version-display right (`[data-builtin="version-display"]`, keeps `data-version-host`
+  for e2e). Header TAG_VERSION label REMOVED (shell-version css dropped too).
+- E2E (local feat :5477, fresh CfT profile): online green incl. toggle flips
+  light→dark→light (shell + all cards), offline green (both footer remotes from
+  chrome.storage cache). Dark screenshot `.e2e/online-15-dark.png`. `.env` restored
+  to production FEAT_ORIGIN + rebuilt.
+- GOTCHA: the SW fetch relay forwards only method/headers/body — the page's
+  `cache: 'no-store'` is dropped, so stale envelopes can come from the SW-side HTTP
+  cache during envelope iterations; fresh `--user-data-dir` per iteration is the fix.
+- Producer contract implication (not yet written into know entry): theme-aware cards
+  use `@{theme == 'dark' ? ...}` expressions or DivKit dual-value colors; the global
+  always exists in the ext host. Notes envelope is static-colored (stays light) — fine.
+- NOT done: feat redeploy (uncommitted in feat), know-entry contract note for `theme`.
+
+## 2026-11-17 — RESULT: stat-mini remote (stat /mini widget as SDUI envelope)
+
+- First third-party builtin remote: stat's /mini deploy widget, latest-run-only, served by the stat backend as a server-rendered DivKit envelope (`GET /mini/envelope.json`, data baked in server-side — DivKit can't fetch/parse).
+- `STAT_ORIGIN` build-time env (default prod `https://stat-3lmc.onrender.com`): esbuild define for `src/builtin.ts` + `__STAT_ORIGIN__/*` token in manifest host_permissions (same drift-proof pattern as FEAT_ORIGIN). New BUILTIN_REMOTES row `stat-mini`, mount 'nav', GET allowlist on STAT_ORIGIN.
+- Verified in Chrome for Testing (fresh profile, CDP): nav shows Notes|Stat, Stat card mounts with the full run timeline (screenshot `.e2e/stat-mini.png`); envelope passes contracts validateEnvelope. typecheck + tests + build green.
+- Env notes: local `.env` STAT_ORIGIN=http://127.0.0.1:3230 for e2e; cold Render ~30s on first fetch (error box until reopen) — retry deferred, same as feat badge. stat back NOT yet deployed (needs stat `-d`).
 
 ## 2026-11-17 — RESULT: MVP of the schema-driven extension host (web-ext)
 

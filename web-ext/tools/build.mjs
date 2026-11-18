@@ -5,6 +5,7 @@
  *
  * Config comes from web-ext/.env at BUILD time (see .env.example):
  *   FEAT_ORIGIN — feat service origin for the runtime-fetched version-display
+ *   STAT_ORIGIN — stat backend origin for the runtime-fetched stat-mini envelope
  * It is injected into the JS via esbuild define and into manifest.json by
  * replacing the __FEAT_ORIGIN__ token (host_permissions).
  */
@@ -25,6 +26,11 @@ if (!/^https?:\/\//.test(FEAT_ORIGIN)) {
     console.error(`✗ FEAT_ORIGIN must be an http(s) origin, got: ${FEAT_ORIGIN}`);
     process.exit(1);
 }
+const STAT_ORIGIN = env.STAT_ORIGIN ?? 'https://stat-3lmc.onrender.com';
+if (!/^https?:\/\//.test(STAT_ORIGIN)) {
+    console.error(`✗ STAT_ORIGIN must be an http(s) origin, got: ${STAT_ORIGIN}`);
+    process.exit(1);
+}
 
 await rm('dist', { recursive: true, force: true });
 
@@ -43,6 +49,7 @@ await build({
     define: {
         'process.env.NODE_ENV': JSON.stringify(dev ? 'development' : 'production'),
         'process.env.FEAT_ORIGIN': JSON.stringify(FEAT_ORIGIN),
+        'process.env.STAT_ORIGIN': JSON.stringify(STAT_ORIGIN),
     },
     logLevel: 'info',
 });
@@ -51,6 +58,6 @@ await cp('public', 'dist', { recursive: true });
 
 // resolve manifest token with the same origin
 const manifest = await readFile('dist/manifest.json', 'utf8');
-await writeFile('dist/manifest.json', manifest.replaceAll('__FEAT_ORIGIN__', FEAT_ORIGIN));
+await writeFile('dist/manifest.json', manifest.replaceAll('__FEAT_ORIGIN__', FEAT_ORIGIN).replaceAll('__STAT_ORIGIN__', STAT_ORIGIN));
 
-console.log(dev ? `built (dev) -> dist (feat: ${FEAT_ORIGIN})` : `built -> dist (feat: ${FEAT_ORIGIN})`);
+console.log(dev ? `built (dev) -> dist (feat: ${FEAT_ORIGIN}, stat: ${STAT_ORIGIN})` : `built -> dist (feat: ${FEAT_ORIGIN}, stat: ${STAT_ORIGIN})`);

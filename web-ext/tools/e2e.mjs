@@ -1,8 +1,9 @@
 /**
  * E2E for the side-panel-only extension. Phases (run with feat back up/down):
- *   node tools/e2e.mjs online   — full checks: notes card, header TAG_VERSION,
- *                                 version-display badge (runtime fetch from feat),
- *                                 badge expand, counter trigger, HTTP submit
+ *   node tools/e2e.mjs online   — full checks: notes card, footer version
+ *                                 badge + theme toggle (runtime fetches from
+ *                                 feat), badge expand, counter trigger, HTTP
+ *                                 submit
  *   node tools/e2e.mjs offline  — with feat back DOWN: badge must render from
  *                                 the chrome.storage cache
  */
@@ -42,21 +43,32 @@ await sleep(2000);
 
 const cardText = () => page.evaluate(() => document.querySelector('[data-card-host]')?.innerText ?? '');
 const badgeText = () => page.evaluate(() => document.querySelector('[data-version-host]')?.innerText ?? '');
-const headerVersion = () => page.evaluate(() => document.querySelector('.shell-version')?.textContent ?? '');
-const clickText = (label) => page.evaluate((l) => {
-    const el = [...document.querySelectorAll('[data-card-host] *, [data-version-host] *')].find((n) => n.textContent === l);
+const themeText = () => page.evaluate(() => document.querySelector('[data-builtin="theme-changer"]')?.innerText ?? '');
+const shellTheme = () => page.evaluate(() => document.querySelector('.shell')?.dataset.theme ?? '');
+const clickText = (label, scope = '[data-card-host] *, [data-version-host] *, [data-builtin="theme-changer"] *') => page.evaluate((l, sc) => {
+    const el = [...document.querySelectorAll(sc)].find((n) => n.textContent === l);
     if (!el) throw new Error('no target ' + l);
     el.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-}, label);
+}, label, scope);
 
-console.log('--- header TAG_VERSION label ---');
-console.log(await headerVersion(), '(expect 0.0.0.1.0.3)');
-
-console.log('--- version-display badge (footer) ---');
+console.log('--- footer version badge (right corner) ---');
 console.log(JSON.stringify(await badgeText()), "(expect contains 'ext · 0.0.0.1.0.3')");
+
+console.log('--- footer theme toggle (left corner) ---');
+console.log(JSON.stringify(await themeText()), '(expect ☀ Light)');
 await page.screenshot({ path: `${SHOT_DIR}${phase}-10-sidepanel.png` });
 
 if (phase === 'online') {
+    console.log('--- theme toggle flips shell + all cards ---');
+    await clickText('☀ Light').catch((e) => console.log('click:', e.message));
+    await sleep(400);
+    console.log(JSON.stringify(await themeText()), '(expect ☾ Dark)');
+    console.log(await shellTheme(), "(expect 'dark')");
+    await page.screenshot({ path: `${SHOT_DIR}${phase}-15-dark.png` });
+    await clickText('☾ Dark').catch((e) => console.log('click:', e.message));
+    await sleep(400);
+    console.log(await shellTheme(), "(expect back to 'light')");
+
     console.log('--- badge expand (variables from feat card + host overrides) ---');
     await clickText('ext · 0.0.0.1.0.3').catch((e) => console.log('click:', e.message));
     await sleep(400);

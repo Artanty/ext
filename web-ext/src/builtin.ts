@@ -19,6 +19,7 @@ export interface BuiltinRemote {
 }
 
 export const FEAT_ORIGIN = process.env.FEAT_ORIGIN ?? 'http://127.0.0.1:5477';
+export const STAT_ORIGIN = process.env.STAT_ORIGIN ?? 'https://stat-3lmc.onrender.com';
 
 export const BUILTIN_REMOTES: BuiltinRemote[] = [
     {
@@ -28,5 +29,20 @@ export const BUILTIN_REMOTES: BuiltinRemote[] = [
         netAllowlist: [{ urlPrefix: `${FEAT_ORIGIN}/`, methods: ['GET'] }],
         variables: { version: TAG_VERSION, project: 'ext', namespace: 'web-ext' },
         mount: 'footer',
+    },
+    {
+        id: 'theme-changer',
+        name: 'Theme',
+        sourceUrl: `${FEAT_ORIGIN}/theme-changer/v1/sdui/envelope.json`,
+        netAllowlist: [{ urlPrefix: `${FEAT_ORIGIN}/`, methods: ['GET'] }],
+        mount: 'footer',
+    },
+    {
+        // stat's /mini deploy widget as a server-rendered DivKit card (latest run only)
+        id: 'stat-mini',
+        name: 'Stat',
+        sourceUrl: `${STAT_ORIGIN}/mini/envelope.json`,
+        netAllowlist: [{ urlPrefix: `${STAT_ORIGIN}/`, methods: ['GET'] }],
+        mount: 'nav',
     },
 ];

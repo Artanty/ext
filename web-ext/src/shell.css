@@ -6,6 +6,14 @@
     --accent: #2563eb;
 }
 
+.shell[data-theme='dark'] {
+    --bg: #111827;
+    --fg: #e5e7eb;
+    --muted: #9ca3af;
+    --border: #1f2937;
+    --accent: #3b82f6;
+}
+
 .shell {
     display: flex;
     flex-direction: column;
@@ -28,20 +36,24 @@
     letter-spacing: 0.02em;
 }
 
-.shell-version {
-    margin-left: auto;
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-}
-
-.version-footer {
+.shell-footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     border-top: 1px solid var(--border);
+    background: var(--bg);
     padding: 4px 8px;
     min-height: 24px;
 }
 
-.version-footer-error {
+.footer-slot {
+    display: flex;
+    align-items: center;
+}
+
+.footer-error {
     color: #92400e;
     font-size: 11px;
     padding: 2px 4px;
