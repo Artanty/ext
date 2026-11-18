@@ -2,6 +2,32 @@
 
 Current thread: theme-changer feature (SDUI toggle) + sticky footer layout.
 
+## 2026-11-18 — RESULT: stat-mini via feat thru + 30s fetch timeout (DONE, verified live)
+
+- builtin.ts: stat-mini sourceUrl = `${FEAT_ORIGIN}/thru?target=<encoded ${STAT_ORIGIN}/mini/envelope.json>`; netAllowlist urlPrefix = `${FEAT_ORIGIN}/thru?target=` (query-string prefix — the rule must match the full relay URL). Direct Render URL kept only as the thru target; STAT_ORIGIN host_permission stays (harmless).
+- registry.ts: `loadRuntimeEnvelope` caps the source fetch at 30s via Promise.race — the net bridge's patched fetch can't be aborted (SW relay owns the real fetch), so it's a race; the orphaned relay round-trip is harmless. Blackholed hosts now surface in the source-error row instead of pending forever.
+- Verified in CfT (fresh profile): clicked Stat → fresh prod card in **24s** (`stat@github · master done · v1.0.22.1.0.28 · 18.11.2026, 08:21:22 → …`, screenshot `.e2e/thru-fresh.png`); no stat-mini error line. typecheck + 21 tests + build green.
+- GOTCHA (e2e flake, not product): on some launches the startup sidepanel tab comes up dead (nav empty, no console) — `page.reload()` brings it back; harmless in real use.
+- User note: to see it — chrome://extensions ↻ then reopen panel; first Stat click may take ~20-30s (thru + waking cold Render), later ones ~1-2s.
+
+## 2026-11-18 — RESULT: ext→Render request test (why stat-mini stalls)
+
+- Baseline from this machine: `curl` direct to `https://stat-3lmc.onrender.com` fails 000 after ~19s EVEN with DNS pinned to the real IP via `--resolve` (TCP-level blackhole, not DNS); the same envelope via feat thru (`feat.twc1.net/thru?target=…`) returns **200 in ~23s** (first call includes waking Render). Local DNS was also flaky this run (curl exit 6 for both hosts until `dig @1.1.1.1`).
+- In Chrome for Testing with dist (STAT_ORIGIN=Render): clicking Stat produced NO error and NO card for 7+ minutes — chrome.fetch to a blackholed host pends indefinitely (packet drop ≠ refused). So on a blackhole network the error row never even appears; the card is just blank-pending. On the user's own profile the old card shows because their DNS fails FAST (router DNS flake) → immediate Failed to fetch → cached old envelope rendered.
+- Conclusions: (1) stat-mini should be served via the feat thru route (only reliably reachable path to Render from this network); (2) `loadRuntimeEnvelope` needs a fetch timeout (AbortController, e.g. 30s) so blackholes surface in the source-error row instead of hanging forever. Both NOT built yet — follow-ups.
+
+## 2026-11-18 — PLAN: explicit source-error row for runtime remotes + stat-mini → prod
+
+- Why: stat-mini showed a stale cached envelope with zero indication — `loadRuntimeEnvelope` silently falls back to the chrome.storage cache when the source fetch fails, and the user has no way to tell (their browser→Render path is also historically blocked, so this will actually fire).
+- Plan: `loadRuntimeEnvelope` returns `{envelope, fromCache, error?}`; new `[data-source-errors]` top row in sidepanel.html (styled in shell.css); shell.ts `setSourceError(id, msg|null)` maintains one line per remote (hidden when empty) at both call sites (nav builtin click + footer builtins). `.env` STAT_ORIGIN → prod render URL. Fresh fetch clears the line; fallback shows "<id>: source unreachable (<err>) — showing cached copy"; no-cache still throws to the existing error box + row.
+
+## 2026-11-18 — RESULT: source-error row live (both paths verified)
+
+- registry.ts: `loadRuntimeEnvelope` → `RuntimeEnvelopeResult {envelope, fromCache, error?}`; cache fallback now carries the source error instead of hiding it.
+- sidepanel.html: `<div class="source-errors" data-source-errors hidden>` between header and card host; shell.css amber row (dark-theme variant), one ellipsized line per remote, `hidden` when empty. shell.ts `setSourceError(id, msg|null)` wired into nav-click and footer-builtin call sites; fresh fetch clears the remote's line.
+- Verified in Chrome for Testing (fresh profiles, local stub on the always-permitted 127.0.0.1:8787): FRESH = card mounts, no row (`.e2e/source-fresh.png`); FALLBACK (stub killed) = `⚠ stat-mini: source unreachable (net bridge: TypeError: Failed to fetch) — showing cached copy` + cached card renders (`.e2e/source-fallback.png`); NO-CACHE = all three remotes list their failures in the row + error box. Screenshots in web-ext/.e2e/.
+- `.env` STAT_ORIGIN back to prod `https://stat-3lmc.onrender.com` after testing; final build green (typecheck + 21 tests). NOTE for user: on your network the browser→Render fetch may still fail — now you'll SEE the amber row saying so instead of a mystery stale card.
+
 ## 2026-11-18 — RESULT: theme-changer feature + sticky footer
 
 - feat: `back/features/theme-changer/v1/sdui/envelope.json` (sdui-only, no js-web).

@@ -92,6 +92,28 @@
     min-height: 0;
 }
 
+.source-errors {
+    padding: 4px 12px;
+    border-bottom: 1px solid var(--border);
+    background: #fffbeb;
+}
+
+.shell[data-theme='dark'] .source-errors {
+    background: #3b2f0b;
+}
+
+.source-error-line {
+    color: #92400e;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shell[data-theme='dark'] .source-error-line {
+    color: #fbbf24;
+}
+
 .shell-error {
     color: #b91c1c;
     background: #fef2f2;

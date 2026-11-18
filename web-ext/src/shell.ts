@@ -62,6 +62,27 @@ export function initShell(root: HTMLElement): void {
     let current: DivkitInstance | null = null;
     let active: RemoteDescriptor | null = null;
 
+    // one warning line per runtime remote that failed to refresh (hidden while empty)
+    const sourceErrors = root.querySelector<HTMLElement>('[data-source-errors]');
+    const sourceErrorLines = new Map<string, HTMLElement>();
+    const setSourceError = (id: string, message: string | null) => {
+        if (!sourceErrors) return;
+        let line = sourceErrorLines.get(id);
+        if (!message) {
+            line?.remove();
+            sourceErrorLines.delete(id);
+        } else {
+            if (!line) {
+                line = document.createElement('div');
+                line.className = 'source-error-line';
+                sourceErrors.append(line);
+                sourceErrorLines.set(id, line);
+            }
+            line.textContent = `⚠ ${id}: ${message}`;
+        }
+        sourceErrors.hidden = sourceErrorLines.size === 0;
+    };
+
     const showError = (message: string) => {
         cardHost.replaceChildren();
         const box = document.createElement('div');
@@ -94,7 +115,11 @@ export function initShell(root: HTMLElement): void {
             if (!host) continue;
             mountRemote(builtin.id);
             loadRuntimeEnvelope(builtin)
-                .then((envelope) => {
+                .then(({ envelope, fromCache, error }) => {
+                    setSourceError(
+                        builtin.id,
+                        fromCache ? `source unreachable (${error}) — showing cached copy` : null
+                    );
                     unmount(footerInstances.get(builtin.id) ?? null);
                     footerInstances.delete(builtin.id);
                     host.replaceChildren();
@@ -104,6 +129,7 @@ export function initShell(root: HTMLElement): void {
                     );
                 })
                 .catch((e: unknown) => {
+                    setSourceError(builtin.id, String(e));
                     unmount(footerInstances.get(builtin.id) ?? null);
                     footerInstances.delete(builtin.id);
                     host.replaceChildren();
@@ -147,7 +173,11 @@ export function initShell(root: HTMLElement): void {
                 if (builtin) {
                     mountRemote(builtin.id);
                     loadRuntimeEnvelope(builtin)
-                        .then((envelope) => {
+                        .then(({ envelope, fromCache, error }) => {
+                            setSourceError(
+                                builtin.id,
+                                fromCache ? `source unreachable (${error}) — showing cached copy` : null
+                            );
                             unmount(current);
                             current = null;
                             cardHost.replaceChildren();
@@ -157,7 +187,10 @@ export function initShell(root: HTMLElement): void {
                                 builtin.id
                             );
                         })
-                        .catch((e: unknown) => showError(String(e)));
+                        .catch((e: unknown) => {
+                            setSourceError(builtin.id, String(e));
+                            showError(String(e));
+                        });
                 } else {
                     activate(remote);
                 }

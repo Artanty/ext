@@ -27,6 +27,7 @@ if (!/^https?:\/\//.test(FEAT_ORIGIN)) {
     process.exit(1);
 }
 const STAT_ORIGIN = env.STAT_ORIGIN ?? 'https://stat-3lmc.onrender.com';
+const STAT_DIRECT = env.STAT_DIRECT === '1' ? '1' : undefined;
 if (!/^https?:\/\//.test(STAT_ORIGIN)) {
     console.error(`✗ STAT_ORIGIN must be an http(s) origin, got: ${STAT_ORIGIN}`);
     process.exit(1);
@@ -50,6 +51,7 @@ await build({
         'process.env.NODE_ENV': JSON.stringify(dev ? 'development' : 'production'),
         'process.env.FEAT_ORIGIN': JSON.stringify(FEAT_ORIGIN),
         'process.env.STAT_ORIGIN': JSON.stringify(STAT_ORIGIN),
+        'process.env.STAT_DIRECT': JSON.stringify(STAT_DIRECT ?? ''),
     },
     logLevel: 'info',
 });

@@ -38,11 +38,21 @@ export const BUILTIN_REMOTES: BuiltinRemote[] = [
         mount: 'footer',
     },
     {
-        // stat's /mini deploy widget as a server-rendered DivKit card (latest run only)
+        // stat's /mini deploy widget as a server-rendered DivKit card (latest run).
+        // Fetched through feat's thru pass-through: this network's direct route to
+        // Render is blackholed (chrome.fetch hangs forever), thru is the reliable
+        // path — see ext DECISIONS 2026-11-18 request test.
         id: 'stat-mini',
         name: 'Stat',
-        sourceUrl: `${STAT_ORIGIN}/mini/envelope.json`,
-        netAllowlist: [{ urlPrefix: `${STAT_ORIGIN}/`, methods: ['GET'] }],
+        sourceUrl: process.env.STAT_DIRECT === '1'
+            ? `${STAT_ORIGIN}/mini/envelope.json`
+            : `${FEAT_ORIGIN}/thru?target=${encodeURIComponent(`${STAT_ORIGIN}/mini/envelope.json`)}`,
+        netAllowlist: [
+            { urlPrefix: `${FEAT_ORIGIN}/thru?target=`, methods: ['GET'] },
+            ...(process.env.STAT_DIRECT === '1'
+                ? [{ urlPrefix: `${STAT_ORIGIN}/`, methods: ['GET' as const] }]
+                : []),
+        ],
         mount: 'nav',
     },
 ];

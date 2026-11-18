@@ -20,12 +20,27 @@ export function loadEnvelope(path: string): Promise<RemoteEnvelope> {
 
 const cacheKey = (id: string) => `envelope:${id}`;
 
+export interface RuntimeEnvelopeResult {
+    envelope: RemoteEnvelope;
+    /** true when the source fetch failed and the cached copy is being served */
+    fromCache: boolean;
+    /** the source failure behind a fromCache result */
+    error?: string;
+}
+
+/** blackholed hosts never refuse — cap the source fetch so failures surface in the error row
+ *  (the net bridge's patched fetch can't be aborted, so this is a race; the orphaned
+ *  relay round-trip is harmless) */
+const FETCH_TIMEOUT_MS = 30_000;
+
 /**
  * Load a builtin remote's envelope from its runtime sourceUrl (through the
  * service-worker relay) and cache the last good copy; on failure fall back
- * to the cache. The envelope is validated before caching and rendering.
+ * to the cache — reporting the fallback via fromCache/error so the shell can
+ * surface it instead of silently showing stale data. The envelope is
+ * validated before caching and rendering.
  */
-export async function loadRuntimeEnvelope(remote: BuiltinRemote): Promise<RemoteEnvelope> {
+export async function loadRuntimeEnvelope(remote: BuiltinRemote): Promise<RuntimeEnvelopeResult> {
     const accept = (data: unknown, origin: string): RemoteEnvelope => {
         const { ok, errors, envelope } = validateEnvelope(data);
         if (!ok || !envelope) {
@@ -35,15 +50,21 @@ export async function loadRuntimeEnvelope(remote: BuiltinRemote): Promise<Remote
     };
 
     try {
-        const res = await fetch(remote.sourceUrl, { cache: 'no-store' });
+        const res = (await Promise.race([
+            fetch(remote.sourceUrl, { cache: 'no-store' }),
+            new Promise<never>((_, reject) =>
+                setTimeout(() => reject(new Error(`timeout after ${FETCH_TIMEOUT_MS / 1000}s`)), FETCH_TIMEOUT_MS)
+            ),
+        ])) as Response;
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const envelope = accept(await res.json(), remote.sourceUrl);
         await chrome.storage.local.set({ [cacheKey(remote.id)]: envelope });
-        return envelope;
+        return { envelope, fromCache: false };
     } catch (e) {
+        const error = String(e instanceof Error ? e.message : e);
         const cached = (await chrome.storage.local.get(cacheKey(remote.id)))[cacheKey(remote.id)];
-        if (cached) return accept(cached, `cache:${remote.id}`);
-        throw new Error(`runtime remote "${remote.id}" unreachable (${String(e)}) and no cached envelope`);
+        if (cached) return { envelope: accept(cached, `cache:${remote.id}`), fromCache: true, error };
+        throw new Error(`runtime remote "${remote.id}" unreachable (${error}) and no cached envelope`);
     }
 }
 
