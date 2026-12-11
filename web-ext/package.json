@@ -1,27 +1,16 @@
 {
   "name": "web-ext",
-  "version": "1.0.5",
+  "version": "1.0.7",
   "private": true,
   "type": "module",
-  "workspaces": [
-    "packages/*"
-  ],
   "scripts": {
-    "compose": "node --experimental-strip-types tools/compose.ts",
-    "build": "node --experimental-strip-types tools/compose.ts && node tools/build.mjs",
-    "dev": "node tools/dev.mjs",
-    "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
-  },
-  "dependencies": {
-    "@divkitframework/divkit": "^33.11.0",
-    "@web-ext/contracts": "*"
+    "build": "node tools/build.mjs",
+    "e2e": "node tools/e2e.mjs"
   },
   "devDependencies": {
-    "@types/chrome": "^0.3.7",
-    "esbuild": "^0.28.2",
-    "puppeteer-core": "^25.17.0",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "esbuild": "^0.25.0",
+    "puppeteer-core": "^25.19.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   }
 }
