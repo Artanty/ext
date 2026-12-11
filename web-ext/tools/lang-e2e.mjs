@@ -1,4 +1,6 @@
+import fs from 'node:fs';
 import puppeteer from 'puppeteer-core';
+fs.mkdirSync('.e2e', { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const exe = '/Users/artyomantoshkin/.cache/puppeteer/chrome/mac_arm-157.0.8103.78/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing';
 const browser = await puppeteer.launch({
@@ -27,4 +29,5 @@ await page.click('.lang-app .go');
 await sleep(2500);
 console.log('result:', await page.evaluate(() => document.querySelector('.lang-app .result .text')?.innerText ?? 'NONE'));
 console.log('alts:', await page.evaluate(() => [...document.querySelectorAll('.lang-app .alt')].map(b => b.textContent)));
+await page.screenshot({ path: '.e2e/lang-dark.png' });
 await browser.close();
