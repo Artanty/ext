@@ -1,23 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>web-ext — side panel</title>
-  <link rel="stylesheet" href="sidepanel.css">
+  <title>web-ext</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #111; }
+    #host-frame { display: block; width: 100vw; height: 100vh; border: 0; }
+  </style>
 </head>
 <body>
-  <div id="app" class="shell">
-    <header class="shell-header">
-      <span class="shell-title">web-ext</span>
-      <nav class="remote-nav" data-remote-nav></nav>
-    </header>
-    <div class="source-errors" data-source-errors hidden></div>
-    <main class="card-host" data-card-host></main>
-    <footer class="shell-footer">
-      <div class="footer-slot" data-builtin="theme-changer"></div>
-      <div class="footer-slot footer-slot-right" data-builtin="version-display" data-version-host></div>
-    </footer>
-  </div>
+  <iframe id="host-frame" allow="clipboard-read; clipboard-write"></iframe>
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>

@@ -1,13 +1,14 @@
 /**
- * One-off icon generator: blue rounded squares with a white "w" dot pattern,
+ * Icon generator: dark rounded squares with a big white "X",
  * written as PNGs with nothing but node:zlib (no image deps).
- *   node tools/make-icons.mjs
+ * Tweak BG/FG below and rerun:  node tools/make-icons.mjs
  */
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 const SIZES = [16, 32, 48, 128];
-const BLUE = [37, 99, 235]; // #2563EB
+const BG = [23, 37, 84]; // #172554 deep navy
+const FG = [248, 250, 252]; // #F8FAFC near-white
 
 function crc32(buf) {
   let c;
@@ -34,22 +35,24 @@ function chunk(type, data) {
 function png(size) {
   const radius = size * 0.22;
   const c = (size - 1) / 2;
-  // "w" strokes drawn as three diagonal bars in a small grid
-  const inW = (x, y) => {
-    const u = (x - c) / (size / 2); // -1..1
-    const v = (y - c) / (size / 2);
-    const bar = (x0, x1) => u >= x0 && u <= x1 && Math.abs(v - (0.35 * Math.abs(u) - 0.1)) < 0.13;
-    return bar(-0.55, -0.2) || bar(0.2, 0.55) || (Math.abs(u) <= 0.2 && Math.abs(v - 0.25) < 0.13);
+  const arm = (size / 2) * 0.62; // X half-length
+  const stroke = Math.max(1.5, size * 0.16); // stroke half-width (16px stays legible)
+
+  // big "X": two diagonal strokes through the center
+  const inX = (x, y) => {
+    const u = x - c;
+    const v = y - c;
+    return Math.abs(Math.abs(u) - Math.abs(v)) <= stroke && Math.abs(u) <= arm && Math.abs(v) <= arm;
   };
+
   const rows = [];
   for (let y = 0; y < size; y++) {
     const row = Buffer.alloc(1 + size * 4);
     for (let x = 0; x < size; x++) {
-      // rounded-rect coverage via distance to corner circles
       const dx = Math.max(radius - x, x - (size - 1 - radius), 0);
       const dy = Math.max(radius - y, y - (size - 1 - radius), 0);
       const inside = dx * dx + dy * dy <= radius * radius;
-      const [r, g, b] = inside && inW(x, y) ? [255, 255, 255] : BLUE;
+      const [r, g, b] = inside && inX(x, y) ? FG : BG;
       const o = 1 + x * 4;
       row[o] = r;
       row[o + 1] = g;

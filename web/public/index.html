@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>web-host</title>
+  <link rel="stylesheet" href="shell.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "/shared/react.js",
+      "react-dom/client": "/shared/react-dom-client.js"
+    }
+  }
+  </script>
+  <script>
+    window.FEAT_GATE_CONFIG = {
+      rules: [
+        { on: 'ERROR', trigger: 503, url_pattern: '/translator/' },
+        { on: 'NETWORK', url_pattern: '/translator/' },
+      ],
+      recovery: {
+        event: 'wake-up',
+        payload: { target: 'https://info-for-garvell-d118e.containers.snapdeploy.app' },
+      },
+      timeoutMs: 200000,
+    };
+  </script>
+  <script src="https://feat.twc1.net/bus/v1/js-web/"></script>
+  <script src="https://feat.twc1.net/global-loading/v1/js-web/"></script>
+  <script src="https://feat.twc1.net/wake-up/v4/js-web/"></script>
+  <script src="https://feat.twc1.net/http-gate/v2/js-web/"></script>
+</head>
+<body>
+  <wake-server manual target="https://info-for-garvell-d118e.containers.snapdeploy.app"></wake-server>
+  <div class="shell">
+    <header id="nav"></header>
+    <main id="card-host"></main>
+    <div id="status"></div>
+    <footer><span id="version"></span></footer>
+  </div>
+  <script type="module" src="shell.js"></script>
+</body>
+</html>

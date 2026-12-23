@@ -17,6 +17,7 @@ export const REMOTES = {
   'react-counter': { entry: 'remotes/react-counter/remoteEntry.json' },
   'ng-placeholder': { entry: 'remotes/ng-placeholder/remoteEntry.json' },
   'lang': { entry: 'remotes/lang/remoteEntry.json' },
+  'disc': { entry: 'remotes/disc/remoteEntry.json' },
 };
 
 function rel(base, p) {
@@ -31,8 +32,13 @@ function rel(base, p) {
   return out.join('/');
 }
 
+const resolveUrl = (p) =>
+  typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function'
+    ? chrome.runtime.getURL(p)
+    : new URL(p, window.location.href).href;
+
 export async function readSharedManifest() {
-  const res = await fetch(chrome.runtime.getURL('shared/manifest.json'));
+  const res = await fetch(resolveUrl('shared/manifest.json'));
   if (!res.ok) throw new Error('shared/manifest.json missing — run npm run build');
   return res.json();
 }
@@ -62,7 +68,7 @@ export function checkShared(remoteEntry, sharedManifest, remoteId) {
 export async function loadRemote(remoteId, expose = '.') {
   const reg = REMOTES[remoteId];
   if (!reg) throw new Error(`unknown remote "${remoteId}"`);
-  const entryUrl = chrome.runtime.getURL(reg.entry);
+  const entryUrl = resolveUrl(reg.entry);
   const res = await fetch(entryUrl);
   if (!res.ok) throw new Error(`remote "${remoteId}": ${reg.entry} -> HTTP ${res.status}`);
   const entry = await res.json();
@@ -77,9 +83,9 @@ export async function loadRemote(remoteId, expose = '.') {
   // (URL identity makes this the same instance every remote later resolves)
   for (const name of Object.keys(entry.shared || {})) {
     const file = sharedManifest[name] && sharedManifest[name].file;
-    if (file) await import(chrome.runtime.getURL(file));
+    if (file) await import(resolveUrl(file));
   }
 
-  const moduleUrl = chrome.runtime.getURL(rel(reg.entry, exposed));
+  const moduleUrl = resolveUrl(rel(reg.entry, exposed));
   return import(moduleUrl);
 }
