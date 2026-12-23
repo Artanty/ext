@@ -4,6 +4,7 @@ import { TAG_VERSION } from './version.js';
 
 installExtBridge('web-host');
 
+
 const nav = document.getElementById('nav');
 const host = document.getElementById('card-host');
 const status = document.getElementById('status');
